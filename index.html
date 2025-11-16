@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Task Manager</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Task Manager</h1>
+            <div class="header-actions">
+                <label class="theme-toggle" title="Toggle Dark Mode">
+                    <input type="checkbox" id="theme-toggle">
+                    <span class="toggle-track"><span class="toggle-thumb"></span></span>
+                    <span class="toggle-label">Dark</span>
+                </label>
+                <button id="login-btn" class="btn">Login</button>
+            </div>
+        </header>
+
+        <nav class="view-tabs" role="tablist">
+            <button class="tab-btn active" data-view="tasks" role="tab" aria-selected="true">Tasks</button>
+            <button class="tab-btn" data-view="calendar" role="tab" aria-selected="false">Calendar</button>
+            <button class="tab-btn" data-view="notepad" role="tab" aria-selected="false">Notepad</button>
+        </nav>
+
+        <!-- Tasks View -->
+        <section id="tasks-view" class="main-content" aria-labelledby="Tasks">
+            <div class="sidebar">
+                <h2>Categories</h2>
+                <ul class="category-list">
+                    <li class="active" data-category="all">All Tasks</li>
+                    <li data-category="work">Work</li>
+                    <li data-category="personal">Personal</li>
+                    <li data-category="shopping">Shopping</li>
+                    <li data-category="other">Other</li>
+                </ul>
+                <button id="add-category-btn" class="btn">Add Category</button>
+            </div>
+
+            <div class="task-container">
+                <div class="task-header">
+                    <div class="task-filters">
+                        <button class="filter-btn active" data-filter="all">All</button>
+                        <button class="filter-btn" data-filter="active">Active</button>
+                        <button class="filter-btn" data-filter="completed">Completed</button>
+                    </div>
+                    <div class="task-sort">
+                        <label for="sort-select">Sort by:</label>
+                        <select id="sort-select">
+                            <option value="date-asc">Date (Oldest)</option>
+                            <option value="date-desc" selected>Date (Newest)</option>
+                            <option value="priority">Priority</option>
+                            <option value="due-date">Due Date</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Task Toolbar: Search & Progress -->
+                <div class="task-toolbar">
+                    <div class="search-bar">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                        <input id="search-input" type="text" placeholder="Search tasks by title or description" />
+                    </div>
+                    <div class="progress" aria-label="Task progress">
+                        <div id="progress-text">0% complete</div>
+                        <div class="progress-track"><div id="progress-fill"></div></div>
+                    </div>
+                </div>
+
+                <div class="task-list" id="task-list"></div>
+
+                <div class="add-task-container">
+                    <button id="add-task-btn" class="btn primary-btn">Add New Task</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Calendar View -->
+        <section id="calendar-view" class="hidden" aria-labelledby="Calendar">
+            <div class="calendar-container">
+                <div class="calendar-header">
+                    <button id="prev-month" class="icon-btn" title="Previous Month"><i class="fa-solid fa-chevron-left"></i></button>
+                    <h2 id="calendar-title">Month Year</h2>
+                    <button id="next-month" class="icon-btn" title="Next Month"><i class="fa-solid fa-chevron-right"></i></button>
+                </div>
+                <div class="calendar-weekdays">
+                    <div>Sun</div><div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div>
+                </div>
+                <div class="calendar-grid" id="calendar-grid"></div>
+                <div class="calendar-legend"><span class="legend-dot"></span> Tasks due on this day</div>
+            </div>
+        </section>
+
+        <!-- Notepad View -->
+        <section id="notepad-view" class="hidden" aria-labelledby="Notepad">
+            <div class="notepad-container">
+                <div class="notepad-header">
+                    <h2>Notepad</h2>
+                    <div class="notepad-status" id="notepad-status">Saved</div>
+                </div>
+                <textarea id="notepad-text" placeholder="Jot down ideas, notes, and definitions..." spellcheck="true"></textarea>
+                <div class="notepad-actions">
+                    <button id="clear-notepad" class="btn">Clear</button>
+                </div>
+            </div>
+        </section>
+
+    </div>
+
+    <!-- Add Task Modal -->
+    <div class="modal" id="add-task-modal">
+        <div class="modal-content">
+            <span class="close-btn">&times;</span>
+            <h2>Add New Task</h2>
+            <form id="add-task-form">
+                <div class="form-group">
+                    <label for="task-title">Title</label>
+                    <input type="text" id="task-title" required>
+                </div>
+                <div class="form-group">
+                    <label for="task-description">Description</label>
+                    <textarea id="task-description"></textarea>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="task-category">Category</label>
+                        <select id="task-category">
+                            <option value="work">Work</option>
+                            <option value="personal">Personal</option>
+                            <option value="shopping">Shopping</option>
+                            <option value="other">Other</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="task-priority">Priority</label>
+                        <select id="task-priority">
+                            <option value="low">Low</option>
+                            <option value="medium" selected>Medium</option>
+                            <option value="high">High</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="task-due-date">Due Date</label>
+                    <input type="date" id="task-due-date">
+                </div>
+                <div class="form-row">
+                    <div class="form-group inline">
+                        <label class="checkbox-label"><input type="checkbox" id="task-important"> Mark as Important</label>
+                    </div>
+                    <div class="form-group">
+                        <label for="task-definition">Definition (optional)</label>
+                        <input type="text" id="task-definition" placeholder="Describe why this is important">
+                    </div>
+                </div>
+                <button type="submit" class="btn primary-btn">Add Task</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Add Category Modal -->
+    <div class="modal" id="add-category-modal">
+        <div class="modal-content">
+            <span class="close-btn">&times;</span>
+            <h2>Add New Category</h2>
+            <form id="add-category-form">
+                <div class="form-group">
+                    <label for="category-name">Category Name</label>
+                    <input type="text" id="category-name" required>
+                </div>
+                <button type="submit" class="btn primary-btn">Add Category</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Login Modal -->
+    <div class="modal" id="login-modal">
+        <div class="modal-content">
+            <span class="close-btn">&times;</span>
+            <h2>Login</h2>
+            <form id="login-form">
+                <div class="form-group">
+                    <label for="username">Username</label>
+                    <input type="text" id="username" required>
+                </div>
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" required>
+                </div>
+                <button type="submit" class="btn primary-btn">Login</button>
+            </form>
+            <p>Don't have an account? <a href="#" id="register-link">Register</a></p>
+        </div>
+    </div>
+
+    <!-- Register Modal -->
+    <div class="modal" id="register-modal">
+        <div class="modal-content">
+            <span class="close-btn">&times;</span>
+            <h2>Register</h2>
+            <form id="register-form">
+                <div class="form-group">
+                    <label for="reg-username">Username</label>
+                    <input type="text" id="reg-username" required>
+                </div>
+                <div class="form-group">
+                    <label for="reg-email">Email</label>
+                    <input type="email" id="reg-email" required>
+                </div>
+                <div class="form-group">
+                    <label for="reg-password">Password</label>
+                    <input type="password" id="reg-password" required>
+                </div>
+                <div class="form-group">
+                    <label for="reg-confirm-password">Confirm Password</label>
+                    <input type="password" id="reg-confirm-password" required>
+                </div>
+                <button type="submit" class="btn primary-btn">Register</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Definition Popover -->
+    <div id="definition-popover" class="definition-popover hidden">
+        <div class="popover-content">
+            <div class="popover-header">
+                <span>Definition</span>
+                <button id="close-popover" class="icon-btn"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div id="popover-text"></div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+    </body>
+    </html>
